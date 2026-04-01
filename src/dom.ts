@@ -3,29 +3,31 @@ import type { PositionedLine } from './text-layout.ts'
 const pool: HTMLSpanElement[] = []
 let activeCount = 0
 let stageEl: HTMLElement
+let poolFont: string
+let poolLineHeight: number
+
+function createSpan(): HTMLSpanElement {
+  const span = document.createElement('span')
+  span.className = 'line'
+  span.style.font = poolFont
+  span.style.lineHeight = `${poolLineHeight}px`
+  span.style.display = 'none'
+  stageEl.appendChild(span)
+  return span
+}
 
 export function initDom(stage: HTMLElement, font: string, lineHeight: number): void {
   stageEl = stage
-  // Pre-allocate span pool
+  poolFont = font
+  poolLineHeight = lineHeight
   for (let i = 0; i < 300; i++) {
-    const span = document.createElement('span')
-    span.className = 'line'
-    span.style.font = font
-    span.style.lineHeight = `${lineHeight}px`
-    span.style.display = 'none'
-    stage.appendChild(span)
-    pool.push(span)
+    pool.push(createSpan())
   }
 }
 
 export function renderLines(lines: PositionedLine[]): void {
-  // Grow pool if needed
   while (pool.length < lines.length) {
-    const span = document.createElement('span')
-    span.className = 'line'
-    span.style.display = 'none'
-    stageEl.appendChild(span)
-    pool.push(span)
+    pool.push(createSpan())
   }
 
   for (let i = 0; i < lines.length; i++) {
