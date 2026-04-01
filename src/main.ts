@@ -4,8 +4,8 @@ import { initDom, renderLines } from './dom.ts'
 import { createSyncedMedia, syncVideoToAudio, startPlayback, pausePlayback } from './sync.ts'
 import { SOURCE_TEXT } from './source-text.ts'
 
-const FONT = '7px "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace'
-const LINE_HEIGHT = 9
+const FONT = '9px "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace'
+const LINE_HEIGHT = 11
 
 async function main(): Promise<void> {
   const stage = document.getElementById('stage')!
@@ -29,6 +29,7 @@ async function main(): Promise<void> {
   playBtn.addEventListener('click', async () => {
     if (!running) {
       running = true
+      document.getElementById('splash')?.classList.add('hidden')
       playBtn.textContent = '\u23F8 Pause'
       console.log('starting playback...')
       await startPlayback(audio, video)
