@@ -1,9 +1,3 @@
-import {
-  prepareWithSegments,
-  layoutNextLine,
-  type LayoutCursor,
-  type PreparedTextWithSegments,
-} from '@chenglou/pretext'
 import type { Interval } from './matte.ts'
 
 export type PositionedLine = {
@@ -13,43 +7,56 @@ export type PositionedLine = {
   width: number
 }
 
-let prepared: PreparedTextWithSegments
+let sourceText: string
+let charWidth: number
 
 const MIN_SLOT_WIDTH = 24
-const START_CURSOR: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 }
 
 export function initText(sourceCode: string, font: string): void {
-  prepared = prepareWithSegments(sourceCode, font)
+  // Repeat source text enough to never exhaust during a single frame
+  let text = sourceCode
+  while (text.length < 100_000) {
+    text += ' ' + sourceCode
+  }
+  sourceText = text
+
+  // Measure monospace character width
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')!
+  ctx.font = font
+  charWidth = ctx.measureText('M').width
 }
 
 export function layoutFrame(
   slotsByRow: Interval[][],
-  stageHeight: number,
+  contentHeight: number,
   lineHeight: number,
+  offsetY: number = 0,
 ): PositionedLine[] {
   const lines: PositionedLine[] = []
-  // Always start from the beginning — text is deterministic based on shape,
-  // so static matte regions produce stable text.
-  let cursor: LayoutCursor = { ...START_CURSOR }
+  let pos = 0
 
   for (let row = 0; row < slotsByRow.length; row++) {
-    const y = row * lineHeight
-    if (y + lineHeight > stageHeight) break
+    if (row * lineHeight + lineHeight > contentHeight) break
+    const y = offsetY + row * lineHeight
 
     const slots = slotsByRow[row]
     for (const slot of slots) {
       const width = slot.right - slot.left
       if (width < MIN_SLOT_WIDTH) continue
 
-      let line = layoutNextLine(prepared, cursor, width)
-      if (line === null) {
-        cursor = { ...START_CURSOR }
-        line = layoutNextLine(prepared, cursor, width)
-        if (line === null) continue
+      const numChars = Math.floor(width / charWidth)
+      if (numChars < 1) continue
+
+      // Wrap position if needed
+      if (pos + numChars > sourceText.length) {
+        pos = 0
       }
 
-      lines.push({ x: slot.left, y, text: line.text, width: line.width })
-      cursor = line.end
+      const text = sourceText.slice(pos, pos + numChars)
+      pos += numChars
+
+      lines.push({ x: slot.left, y, text, width: numChars * charWidth })
     }
   }
 

@@ -7,11 +7,13 @@ import domSrc from './dom.ts?raw'
 import syncSrc from './sync.ts?raw'
 import sourceSrc from './source-text.ts?raw'
 
+const toLine = (s: string) => s.split('\n').map(l => l.trim()).filter(Boolean).join(' ')
+
 export const SOURCE_TEXT = [
-  '// main.ts\n' + mainSrc,
-  '// matte.ts\n' + matteSrc,
-  '// text-layout.ts\n' + textLayoutSrc,
-  '// dom.ts\n' + domSrc,
-  '// sync.ts\n' + syncSrc,
-  '// source-text.ts\n' + sourceSrc,
-].join('\n\n')
+  toLine(mainSrc),
+  toLine(matteSrc),
+  toLine(textLayoutSrc),
+  toLine(domSrc),
+  toLine(syncSrc),
+  toLine(sourceSrc),
+].join(' ')

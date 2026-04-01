@@ -1,11 +1,11 @@
-import { initMatte, sampleMatteFrame } from './matte.ts'
+import { initMatte, sampleMatteFrame, getContentRect } from './matte.ts'
 import { initText, layoutFrame } from './text-layout.ts'
 import { initDom, renderLines } from './dom.ts'
 import { createSyncedMedia, syncVideoToAudio, startPlayback, pausePlayback } from './sync.ts'
 import { SOURCE_TEXT } from './source-text.ts'
 
-const FONT = '12px "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace'
-const LINE_HEIGHT = 16
+const FONT = '7px "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace'
+const LINE_HEIGHT = 9
 
 async function main(): Promise<void> {
   const stage = document.getElementById('stage')!
@@ -54,10 +54,11 @@ async function main(): Promise<void> {
 
     const stageWidth = stage.clientWidth
     const stageHeight = stage.clientHeight
-    const numRows = Math.floor(stageHeight / LINE_HEIGHT)
+    const { contentWidth, contentHeight, offsetX, offsetY } = getContentRect(stageWidth, stageHeight)
+    const numRows = Math.floor(contentHeight / LINE_HEIGHT)
 
-    const slotsByRow = sampleMatteFrame(video, numRows, stageWidth)
-    const lines = layoutFrame(slotsByRow, stageHeight, LINE_HEIGHT)
+    const slotsByRow = sampleMatteFrame(video, numRows, contentWidth, offsetX)
+    const lines = layoutFrame(slotsByRow, contentHeight, LINE_HEIGHT, offsetY)
     renderLines(lines)
 
     frameCount++
