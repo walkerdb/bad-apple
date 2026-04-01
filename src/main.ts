@@ -20,8 +20,8 @@ async function main(): Promise<void> {
   console.log('init done')
 
   const { audio, video } = createSyncedMedia(
-    '/assets/bad-apple-audio.mp3',
-    '/assets/bad-apple-matte.mp4',
+    `${import.meta.env.BASE_URL}assets/bad-apple-audio.mp3`,
+    `${import.meta.env.BASE_URL}assets/bad-apple-matte.mp4`,
   )
 
   let running = false
