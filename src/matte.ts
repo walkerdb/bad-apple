@@ -61,7 +61,7 @@ export function sampleMatteFrame(
     for (let y = matteYStart; y < matteYEnd; y++) {
       for (let x = 0; x < MATTE_WIDTH; x++) {
         const idx = (y * MATTE_WIDTH + x) * 4
-        if (pixels[idx] < 80) {
+        if (pixels[idx] < 140) {
           darkCount[x]++
         }
       }
