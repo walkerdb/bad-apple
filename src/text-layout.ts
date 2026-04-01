@@ -14,9 +14,9 @@ export type PositionedLine = {
 }
 
 let prepared: PreparedTextWithSegments
-let globalCursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 }
 
 const MIN_SLOT_WIDTH = 24
+const START_CURSOR: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 }
 
 export function initText(sourceCode: string, font: string): void {
   prepared = prepareWithSegments(sourceCode, font)
@@ -28,7 +28,9 @@ export function layoutFrame(
   lineHeight: number,
 ): PositionedLine[] {
   const lines: PositionedLine[] = []
-  let cursor = globalCursor
+  // Always start from the beginning — text is deterministic based on shape,
+  // so static matte regions produce stable text.
+  let cursor: LayoutCursor = { ...START_CURSOR }
 
   for (let row = 0; row < slotsByRow.length; row++) {
     const y = row * lineHeight
@@ -41,8 +43,7 @@ export function layoutFrame(
 
       let line = layoutNextLine(prepared, cursor, width)
       if (line === null) {
-        // Text exhausted, wrap cursor
-        cursor = { segmentIndex: 0, graphemeIndex: 0 }
+        cursor = { ...START_CURSOR }
         line = layoutNextLine(prepared, cursor, width)
         if (line === null) continue
       }
@@ -52,6 +53,5 @@ export function layoutFrame(
     }
   }
 
-  globalCursor = cursor
   return lines
 }
